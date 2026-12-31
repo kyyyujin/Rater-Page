@@ -698,11 +698,12 @@
 
   @media (max-width:600px) {
     .output-header { padding:14px 12px; }
-    .output-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
+    .output-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
     .btn-export { width:100%; padding:8px 5px; gap:4px; font-size:10px; }
   }
   .btn-export { display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border); background: transparent; color: var(--muted); font-family: 'DM Mono', monospace; font-size: 11px; cursor: pointer; transition: all 0.2s; white-space: nowrap; }
   .btn-export:hover { border-color: var(--accent2); color: var(--accent2); background: rgba(96,212,240,0.08); }
+  .btn-export.velvet-active { border-color:rgba(224,174,255,.8); color:#f4c9ff; background:linear-gradient(110deg,rgba(255,95,175,.16),rgba(137,126,255,.2),rgba(88,220,244,.14)); box-shadow:0 0 14px rgba(186,120,255,.18),inset 0 0 10px rgba(255,255,255,.05); }
 
   #output-text { padding:0; height:auto; min-height:0; }
   #output-text:empty { padding: 18px; }
@@ -2505,6 +2506,7 @@
         <button class="btn-export" onclick="copyResult()" data-mobile-icons>📋 Copiar texto</button>
         <button class="btn-export" id="discord-btn" onclick="sendToDiscord()" style="border-color:rgba(88,101,242,0.5);color:#7289da;background:rgba(88,101,242,0.08);"><span id="discord-btn-text">Discord</span></button>
         <button class="btn-export" onclick="exportImage()" id="export-btn" style="border-color:rgba(96,212,240,0.3);color:var(--accent2)" data-mobile-icons>🖼 Exportar</button>
+        <button class="btn-export" id="velvet-export-btn" onclick="toggleVelvetExport()" aria-pressed="false" title="Activar diseño holográfico Velvet">✦ Velvet</button>
       </div>
     </div>
     <div id="output-text"></div>
@@ -3923,6 +3925,41 @@
   }
 
   /* ── EXPORT AS IMAGE ── */
+  let velvetExportEnabled = false;
+  const VELVET_EXPORT_CSS = `
+    .velvet-export {
+      position: relative !important; overflow: hidden !important; color: #fff5fb !important;
+      background: radial-gradient(ellipse at 8% 4%,rgba(255,75,155,.22),transparent 36%),
+        radial-gradient(ellipse at 94% 8%,rgba(102,221,255,.20),transparent 34%),
+        radial-gradient(ellipse at 50% 100%,rgba(173,104,255,.19),transparent 45%),
+        linear-gradient(135deg,#100b1b 0%,#1a1028 48%,#0b1725 100%) !important;
+      border: 1px solid rgba(255,255,255,.38) !important;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.07), inset 0 0 70px rgba(202,92,255,.08) !important;
+    }
+    .velvet-export::before { content:""; position:absolute; inset:0; pointer-events:none; z-index:0;
+      background:linear-gradient(118deg,transparent 8%,rgba(255,255,255,.045) 24%,transparent 39%,rgba(108,226,255,.055) 58%,transparent 76%,rgba(255,110,183,.05)); }
+    .velvet-export > * { position:relative; z-index:1; }
+    .velvet-export .out-album-name, .velvet-export .fast-export-title { color:#fff7fc !important;
+      text-shadow:0 0 18px rgba(255,126,202,.28),0 0 30px rgba(115,205,255,.16) !important; }
+    .velvet-export .out-album-artist, .velvet-export .out-album-year, .velvet-export .out-track-num,
+    .velvet-export .out-track-name, .velvet-export .out-album-cover-score { color:rgba(246,232,255,.78) !important; }
+    .velvet-export .out-separator { background:linear-gradient(90deg,transparent,#ff79bd 20%,#a88bff 50%,#75e5f5 80%,transparent) !important;
+      opacity:.9 !important; height:2px !important; box-shadow:0 0 12px rgba(190,130,255,.5) !important; }
+    .velvet-export .out-track { border-bottom-color:rgba(215,177,255,.14) !important; }
+    .velvet-export .out-final, .velvet-export .out-final-rank { border-color:rgba(218,179,255,.38) !important;
+      box-shadow:0 0 22px rgba(159,111,255,.12) !important; }
+  `;
+  function toggleVelvetExport() {
+    velvetExportEnabled = !velvetExportEnabled;
+    clearCachedPcExport(); clearFastExport();
+    const button = document.getElementById('velvet-export-btn');
+    if (button) {
+      button.classList.toggle('velvet-active', velvetExportEnabled);
+      button.setAttribute('aria-pressed', String(velvetExportEnabled));
+      button.textContent = velvetExportEnabled ? '✦ Velvet ON' : '✦ Velvet';
+    }
+    showToast(velvetExportEnabled ? 'Velvet holográfico activado' : 'Diseño original restaurado', 'success');
+  }
   let cachedPcExportBlob = null;
   let cachedPcExportUrl = '';
   let cachedPcExportPromise = null;
@@ -3945,7 +3982,7 @@
   function collectRatingExportCss() {
     return Array.from(document.querySelectorAll('style'))
       .map(style => style.textContent || '')
-      .join('\n');
+      .join('\n') + (velvetExportEnabled ? VELVET_EXPORT_CSS : '');
   }
 
   function collectRatingExportFonts() {
@@ -3958,6 +3995,7 @@
     const exportCard = card.cloneNode(true);
     exportCard.classList.remove('previewing');
     exportCard.classList.add('exporting-pc');
+    if (velvetExportEnabled) exportCard.classList.add('velvet-export');
     exportCard.style.removeProperty('animation');
     return exportCard.outerHTML;
   }
@@ -4091,6 +4129,7 @@
     if (!token) throw new Error('Sesión inválida o expirada');
     if (card.dataset.identity !== fastExportIdentity()) throw new Error('Los datos cambiaron; genera la preview de nuevo');
     const clone = card.cloneNode(true);
+    if (velvetExportEnabled) clone.classList.add('velvet-export');
     clone.style.removeProperty('transform');
     clone.style.removeProperty('transform-origin');
     const controller = new AbortController();
@@ -4101,7 +4140,7 @@
       const response = await fetch(BOT_SERVER + '/render-fast-rating', {
         method:'POST', headers:{ 'Content-Type':'application/json' }, signal:controller.signal,
         body:JSON.stringify({ token, cardHtml:clone.outerHTML,
-          cssText:document.getElementById('fast-rate-export-styles').textContent,
+          cssText:document.getElementById('fast-rate-export-styles').textContent + (velvetExportEnabled ? VELVET_EXPORT_CSS : ''),
           fontUrls:collectRatingExportFonts() })
       });
       if (!response.ok) {
