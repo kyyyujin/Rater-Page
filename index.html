@@ -2131,18 +2131,18 @@
   .velvet-card .out-export-content .out-hero-cover::after { display:none; }
   .velvet-card .out-export-content .out-hero-info { position:static; display:block; padding:0; margin:14px 0 0; min-height:0; }
   .velvet-card .out-export-content .out-album-name, .velvet-card .out-export-content .out-album-name.long, .velvet-card .out-export-content .out-album-name.very-long {
-    margin:0; max-width:none; font:800 50px/1.08 'Inter',sans-serif; letter-spacing:-.035em; color:#fff; text-shadow:none; white-space:normal;
+    margin:0; max-width:none; font:600 50px/1.08 'Inter',sans-serif; letter-spacing:-.035em; color:#fff; text-shadow:none; white-space:normal;
     display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
   .velvet-card .out-export-content .out-album-name.long { font-size:36px; }
   .velvet-card .out-export-content .out-album-name.very-long { font-size:28px; }
-  .velvet-card .out-export-content .out-album-artist { margin:6px 0 0; font:400 21px/1.3 'Inter',sans-serif; letter-spacing:0; text-transform:none; color:rgba(255,255,255,.88); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .velvet-card .out-export-content .out-album-artist { margin:6px 0 0; font:300 21px/1.3 'Inter',sans-serif; letter-spacing:0; text-transform:none; color:rgba(255,255,255,.88); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .velvet-card .velvet-meta { margin-left:14px; font:400 13px 'DM Mono',monospace; color:rgba(255,255,255,.6); }
   .velvet-card .out-export-content .out-album-cover-score { position:absolute; top:16px; right:16px; z-index:3; display:block; width:max-content; min-width:0; margin:0; padding:9px 16px; min-height:0; border-radius:30px; background:rgba(20,12,36,.7); border:1px solid rgba(255,255,255,.22); box-shadow:none; }
   .velvet-card .out-export-content .out-album-cover-score::before, .velvet-card .out-export-content .out-cover-score-copy::before { display:none; }
   .velvet-card .out-export-content .out-cover-score-copy { display:flex; flex-direction:row-reverse; align-items:baseline; gap:9px; margin:0; padding:0; border:0; }
-  .velvet-card .out-export-content .out-album-cover-score-val { font:600 15px 'DM Mono',monospace; color:#fff; text-shadow:none; }
+  .velvet-card .out-export-content .out-album-cover-score-val { font:400 15px 'DM Mono',monospace; color:#fff; text-shadow:none; }
   .velvet-card .out-export-content .out-album-cover-score-label { font:400 11px 'DM Mono',monospace; letter-spacing:.14em; text-transform:uppercase; color:rgba(255,255,255,.65); }
-  .velvet-card .velvet-event-logo { position:absolute; top:14px; left:14px; z-index:4; width:150px; max-height:90px; object-fit:contain; object-position:left top; filter:drop-shadow(0 2px 8px rgba(0,0,0,.45)); pointer-events:none; }
+  .velvet-card .velvet-event-logo { position:absolute; top:18px; left:18px; z-index:4; width:96px; height:auto; pointer-events:none; }
 
   .velvet-card .out-export-content .out-track-panel { grid-column:2; grid-row:1; min-height:0; margin:0; padding:10px 26px; background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.16); border-radius:22px; box-shadow:none; backdrop-filter:none; }
   .velvet-card .out-export-content .out-track-panel-layout { display:block; height:100%; }
@@ -2150,15 +2150,15 @@
     grid-template-rows:repeat(var(--velvet-rows,8), minmax(0,var(--velvet-row,1fr))); gap:0 28px; align-content:center; }
   .velvet-card .out-export-content .out-track { position:relative; display:flex; align-items:center; gap:14px; min-height:0; height:auto; margin:0; padding:0; border:0; border-bottom:1px solid rgba(255,255,255,.09); background:none; box-shadow:none; }
   .velvet-card .out-export-content .out-track-num { flex:none; width:22px; font:400 13px 'DM Mono',monospace; color:rgba(255,255,255,.5); }
-  .velvet-card .out-export-content .out-track-name { flex:1; min-width:0; font:500 18px/1.2 'Inter',sans-serif; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:none; }
-  .velvet-card .out-export-content .out-track-score { flex:none; min-width:40px; text-align:right; padding:0; border:0; background:none; box-shadow:none; font:600 19px 'DM Mono',monospace; color:#fff; text-shadow:none; }
+  .velvet-card .out-export-content .out-track-name { flex:1; min-width:0; font:300 18px/1.2 'Inter',sans-serif; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:none; }
+  .velvet-card .out-export-content .out-track-score { flex:none; min-width:40px; text-align:right; padding:0; border:0; background:none; box-shadow:none; font:400 19px 'DM Mono',monospace; color:#fff; text-shadow:none; }
   .velvet-card .out-export-content .out-track-delta { flex:none; min-width:36px; margin:0; font:400 11px 'DM Mono',monospace; text-align:right; }
   .velvet-card .out-export-content .out-track.best .out-track-name, .velvet-card .out-export-content .out-track.best .out-track-score { color:color-mix(in srgb,var(--v3) 60%,#fff); }
-  .velvet-card.velvet-single .out-export-content .out-track.best .out-track-name::after { content:'★ BEST TRACK'; margin-left:12px; font:600 10px 'DM Mono',monospace; letter-spacing:.14em; }
+  .velvet-card.velvet-single .out-export-content .out-track.best .out-track-name::after { content:'★ BEST TRACK'; margin-left:12px; font:400 10px 'DM Mono',monospace; letter-spacing:.14em; }
   .velvet-card.velvet-bars .out-export-content .out-track { padding-bottom:9px; box-sizing:border-box; }
   .velvet-card.velvet-bars .out-export-content .out-track::before,
   .velvet-card.velvet-bars .out-export-content .out-track::after { content:''; display:block; position:absolute; left:36px; right:54px; bottom:7px; top:auto; height:4px; border:0; border-radius:4px; background:rgba(255,255,255,.12); }
-  .velvet-card.velvet-bars .out-export-content .out-track::after { right:auto; width:calc((100% - 90px) * var(--fill,0)); background:linear-gradient(90deg,var(--v1),var(--v2),var(--v3)); }
+  .velvet-card.velvet-bars .out-export-content .out-track::after { right:auto; width:calc((100% - 90px) * var(--fill,0)); background:#fff; }
 
   .velvet-card .out-export-content .out-footer { grid-column:2; grid-row:2; position:relative; display:block; margin:0; padding:0 30px; min-height:0; background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.16); border-radius:22px; box-shadow:none; backdrop-filter:none; }
   .velvet-card .out-export-content .out-footer-copy { position:absolute; right:180px; bottom:18px; display:block; }
@@ -2167,8 +2167,8 @@
   .velvet-card .out-export-content .out-final { display:block; height:100%; margin:0; padding:0; border:0; background:none; box-shadow:none; }
   .velvet-card .out-export-content .out-final::before { content:'PROMEDIO'; position:absolute; left:30px; top:18px; font:400 11px 'DM Mono',monospace; letter-spacing:.24em; color:rgba(255,255,255,.65); }
   .velvet-card .out-export-content .out-final-right { display:flex; flex-direction:row; align-items:center; justify-content:space-between; height:100%; }
-  .velvet-card .out-export-content .out-final-avg { padding-top:18px; font:800 98px/1 'Inter',sans-serif; letter-spacing:-.05em; color:#fff; text-shadow:none; }
-  .velvet-card .out-export-content .out-final-rank { display:flex; align-items:center; justify-content:center; width:120px; height:120px; min-width:0; padding:0; border:0; border-radius:50%; box-shadow:none; text-shadow:none; font:800 56px/1 'Inter',sans-serif; color:#1b1230;
+  .velvet-card .out-export-content .out-final-avg { padding-top:18px; font:500 98px/1 'Inter',sans-serif; letter-spacing:-.05em; color:#fff; text-shadow:none; }
+  .velvet-card .out-export-content .out-final-rank { display:flex; align-items:center; justify-content:center; width:120px; height:120px; min-width:0; padding:0; border:0; border-radius:50%; box-shadow:none; text-shadow:none; font:500 56px/1 'Inter',sans-serif; color:#1b1230;
     background:conic-gradient(from 210deg,var(--v1),var(--v2),var(--v3),var(--v2),var(--v1)); }
   .velvet-card.velvet-triple .out-export-content .out-track-panel { padding-left:18px; padding-right:18px; }
   .velvet-card.velvet-triple .out-export-content .out-track-list { column-gap:16px; }
@@ -4035,15 +4035,36 @@
     return velvetLogoPromise;
   }
 
+  // Negro sobre zonas claras de la portada, blanco sobre oscuras.
+  async function velvetLogoNeedsBlack(cover) {
+    if (!cover) return false;
+    try {
+      await cover.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 24;
+      const ctx = canvas.getContext('2d', { willReadFrequently:true });
+      // Solo la esquina superior izquierda, donde va el logo.
+      ctx.drawImage(cover, 0, 0, cover.naturalWidth * .25, cover.naturalHeight * .2, 0, 0, 24, 24);
+      const data = ctx.getImageData(0, 0, 24, 24).data;
+      let light = 0;
+      for (let i = 0; i < data.length; i += 4) light += .299 * data[i] + .587 * data[i + 1] + .114 * data[i + 2];
+      return light / (data.length / 4) > 140;
+    } catch (_) { return false; }
+  }
+
   async function addVelvetEventLogo(card) {
     if (!isVelvetEventDay()) return;
     const source = await loadVelvetLogo();
+    const black = await velvetLogoNeedsBlack(card.querySelector('.out-hero-cover img'));
     const host = card.querySelector('.out-hero');
     if (!source || !host || !card.classList.contains('velvet-card') || host.querySelector('.velvet-event-logo')) return;
     const logo = document.createElement('img');
     logo.className = 'velvet-event-logo';
     logo.alt = 'Red Velvet';
     logo.src = source;
+    logo.style.filter = black
+      ? 'brightness(0) drop-shadow(0 0 6px rgba(255,255,255,.7))'
+      : 'drop-shadow(0 2px 8px rgba(0,0,0,.55))';
     host.appendChild(logo);
     clearCachedPcExport();
   }
