@@ -2113,61 +2113,70 @@
   .btn.velvet-active { color:var(--text); border-color:var(--text); background:rgba(255,255,255,.08); }
   .out-card-scaler.velvet-scaler { overflow:hidden; }
   .velvet-scaler > .out-card.velvet-card { transform-origin:0 0; }
-  .out-card.velvet-card { width:1280px !important; padding:0; border:0; border-radius:0; background:#0c0c0e; color:#ededee; font-family:'Inter',sans-serif; }
-  .out-card.velvet-card::before, .out-card.velvet-card::after,
-  .velvet-card .out-card-bg, .velvet-card .out-hero-kicker, .velvet-card .out-album-badges,
+  .out-card.velvet-card { width:1280px !important; padding:0; border:0; border-radius:0; background:#140f22; color:#fff; font-family:'Inter',sans-serif;
+    --v1:#8fe4ff; --v2:#c9b2ff; --v3:#ffb6ec; }
+  .out-card.velvet-card::before { content:''; position:absolute; inset:0; z-index:1; background:linear-gradient(100deg,rgba(16,10,30,.15),rgba(16,10,30,.62)); }
+  .out-card.velvet-card::after, .velvet-card .out-hero-kicker, .velvet-card .out-album-badges,
   .velvet-card .out-album-description, .velvet-card .out-hero-artmark, .velvet-card .out-footer-cover,
-  .velvet-card .out-best-track, .velvet-card .out-cover-score-star { display:none !important; }
+  .velvet-card .out-best-track, .velvet-card .out-cover-score-star, .velvet-card .out-penalty-val { display:none !important; }
+  .out-card.velvet-card > .out-card-bg { inset:-120px; z-index:0; filter:blur(48px) saturate(1.5) brightness(.55); transform:none; opacity:1; }
 
+  .out-card.velvet-card > .out-card-bg.rasterized { filter:blur(24px) saturate(1.5) brightness(.9); }
   .out-card.velvet-card > .out-export-content {
-    width:1280px; height:720px; box-sizing:border-box; padding:56px 64px; gap:0 64px;
-    display:grid; grid-template-columns:392px minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto;
+    width:1280px; height:720px; box-sizing:border-box; padding:40px; gap:18px 40px;
+    display:grid; grid-template-columns:520px minmax(0,1fr); grid-template-rows:minmax(0,1fr) 168px;
   }
-  .velvet-card .out-export-content .out-hero { grid-column:1; grid-row:1 / -1; display:flex; flex-direction:column; justify-content:space-between; gap:24px; min-height:0; }
-  .velvet-card .out-export-content .out-hero-cover { width:392px; height:392px; flex:none; border:0; border-radius:6px; box-shadow:none; }
+  .velvet-card .out-export-content .out-hero { position:relative; grid-column:1; grid-row:1 / -1; display:flex; flex-direction:column; gap:0; min-height:0; }
+  .velvet-card .out-export-content .out-hero-cover { width:520px; height:520px; flex:none; border:1px solid rgba(255,255,255,.25); border-radius:22px; box-shadow:0 24px 60px rgba(0,0,0,.4); }
   .velvet-card .out-export-content .out-hero-cover::after { display:none; }
-  .velvet-card .out-export-content .out-hero-info { display:flex; flex-direction:column; flex:1; min-height:0; padding:0; margin:0; }
-  .velvet-card .out-export-content .out-album-name,
-  .velvet-card .out-export-content .out-album-name.long,
-  .velvet-card .out-export-content .out-album-name.very-long {
-    margin:0; font:600 34px/1.15 'Inter',sans-serif; letter-spacing:-.02em; white-space:normal; text-shadow:none; color:#fff;
-    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; max-width:none;
-  }
-  .velvet-card .out-export-content .out-album-name.very-long { font-size:27px; }
-  .velvet-card .out-export-content .out-album-artist { margin:10px 0 0; font:400 18px/1.3 'Inter',sans-serif; letter-spacing:0; text-transform:none; color:#98989f; }
-  .velvet-card .velvet-meta { margin-top:6px; font:400 13px/1.3 'DM Mono',monospace; color:#5f5f67; }
-  .velvet-card .out-export-content .out-album-cover-score { margin:auto 0 0; padding:0; background:none; border:0; box-shadow:none; }
-  .velvet-card .out-export-content .out-cover-score-copy { display:flex; flex-direction:row-reverse; justify-content:flex-end; align-items:baseline; gap:10px; }
-  .velvet-card .out-export-content .out-album-cover-score-val { font:500 18px 'DM Mono',monospace; color:#ededee; text-shadow:none; }
-  .velvet-card .out-export-content .out-album-cover-score-label { font:400 11px 'DM Mono',monospace; letter-spacing:.2em; text-transform:uppercase; color:#5f5f67; }
-
-  .velvet-card .out-export-content .out-track-panel { grid-column:2; grid-row:1; min-height:0; margin:0; padding:0; background:none; border:0; border-radius:0; box-shadow:none; backdrop-filter:none; }
-  .velvet-card .out-export-content .out-track-panel-layout { display:block; height:100%; }
-  .velvet-card .out-export-content .out-track-list {
-    display:grid; height:100%; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); column-gap:40px; row-gap:0; align-content:start;
-    grid-template-columns:none; grid-template-rows:repeat(var(--velvet-rows,12), minmax(0,var(--velvet-row,42px)));
-  }
-  .velvet-card .out-export-content .out-track { display:flex; align-items:center; gap:14px; min-height:0; height:auto; margin:0; padding:0; border:0; border-bottom:1px solid #1d1d21; background:none; box-shadow:none; }
-  .velvet-card .out-export-content .out-track-num { flex:none; width:22px; font:400 12px 'DM Mono',monospace; color:#55555d; }
-  .velvet-card .out-export-content .out-track-name { flex:1; min-width:0; font:400 16px/1.2 'Inter',sans-serif; color:#d6d6da; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:none; }
-  .velvet-card .out-export-content .out-track-score { flex:none; min-width:0; padding:0; border:0; background:none; box-shadow:none; font:500 15px 'DM Mono',monospace; color:#98989f; text-shadow:none; }
-  .velvet-card .out-export-content .out-track-delta { flex:none; min-width:40px; margin:0; font:400 11px 'DM Mono',monospace; text-align:right; }
-  .velvet-card .out-export-content .out-track.best .out-track-name,
-  .velvet-card .out-export-content .out-track.best .out-track-score { color:#c8f060; font-weight:600; }
-
-  .velvet-card .out-export-content .out-footer { grid-column:2; grid-row:2; display:flex; flex-direction:row-reverse; justify-content:space-between; align-items:flex-end; margin:0; padding:24px 0 0; min-height:0; border:0; border-top:1px solid #2a2a30; border-radius:0; background:none; box-shadow:none; backdrop-filter:none; }
-  .velvet-card .out-export-content .out-footer-copy { display:flex; justify-content:flex-end; }
-  .velvet-card .out-export-content .out-footer-meta { display:flex; gap:20px; margin:0; font:400 12px 'DM Mono',monospace; color:#77777f; }
-  .velvet-card .out-export-content .out-final { display:block; margin:0; padding:0; border:0; background:none; box-shadow:none; }
-  .velvet-card .out-export-content .out-final-right { display:flex; flex-direction:row; align-items:baseline; gap:20px; }
-  .velvet-card .out-export-content .out-final-avg { font:600 76px/1 'Inter',sans-serif; letter-spacing:-.04em; color:#fff; text-shadow:none; }
-  .velvet-card .out-export-content .out-final-rank { min-width:0; padding:0; border:0; background:none; box-shadow:none; text-shadow:none; font:600 34px/1 'Inter',sans-serif; }
-  .velvet-card .out-export-content .out-album-cover-score { display:block; gap:0; min-height:0; }
+  .velvet-card .out-export-content .out-hero-info { position:static; display:block; padding:0; margin:14px 0 0; min-height:0; }
+  .velvet-card .out-export-content .out-album-name, .velvet-card .out-export-content .out-album-name.long, .velvet-card .out-export-content .out-album-name.very-long {
+    margin:0; max-width:none; font:800 50px/1.08 'Inter',sans-serif; letter-spacing:-.035em; color:#fff; text-shadow:none; white-space:normal;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .velvet-card .out-export-content .out-album-name.long { font-size:36px; }
+  .velvet-card .out-export-content .out-album-name.very-long { font-size:28px; }
+  .velvet-card .out-export-content .out-album-artist { margin:6px 0 0; font:400 21px/1.3 'Inter',sans-serif; letter-spacing:0; text-transform:none; color:rgba(255,255,255,.88); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .velvet-card .velvet-meta { margin-left:14px; font:400 13px 'DM Mono',monospace; color:rgba(255,255,255,.6); }
+  .velvet-card .out-export-content .out-album-cover-score { position:absolute; top:16px; right:16px; z-index:3; display:block; width:max-content; min-width:0; margin:0; padding:9px 16px; min-height:0; border-radius:30px; background:rgba(20,12,36,.7); border:1px solid rgba(255,255,255,.22); box-shadow:none; }
   .velvet-card .out-export-content .out-album-cover-score::before, .velvet-card .out-export-content .out-cover-score-copy::before { display:none; }
-  .velvet-card .out-export-content .out-cover-score-copy { margin:0; padding:0; border:0; }
-  .velvet-card .out-export-content .out-penalty, .velvet-card .out-export-content .out-rescore-total { display:flex; gap:8px; margin:0; padding:0; border:0; background:none; box-shadow:none; color:#77777f; font:400 12px 'DM Mono',monospace; }
-  .velvet-card .out-export-content .out-penalty-val { display:none; }
-  .velvet-card .out-rescore-badge { top:20px; right:24px; background:none; border:0; padding:0; color:#77777f; backdrop-filter:none; }
+  .velvet-card .out-export-content .out-cover-score-copy { display:flex; flex-direction:row-reverse; align-items:baseline; gap:9px; margin:0; padding:0; border:0; }
+  .velvet-card .out-export-content .out-album-cover-score-val { font:600 15px 'DM Mono',monospace; color:#fff; text-shadow:none; }
+  .velvet-card .out-export-content .out-album-cover-score-label { font:400 11px 'DM Mono',monospace; letter-spacing:.14em; text-transform:uppercase; color:rgba(255,255,255,.65); }
+  .velvet-card .velvet-event-logo { position:absolute; top:14px; left:14px; z-index:4; width:150px; max-height:90px; object-fit:contain; object-position:left top; filter:drop-shadow(0 2px 8px rgba(0,0,0,.45)); pointer-events:none; }
+
+  .velvet-card .out-export-content .out-track-panel { grid-column:2; grid-row:1; min-height:0; margin:0; padding:10px 26px; background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.16); border-radius:22px; box-shadow:none; backdrop-filter:none; }
+  .velvet-card .out-export-content .out-track-panel-layout { display:block; height:100%; }
+  .velvet-card .out-export-content .out-track-list { display:grid; height:100%; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); grid-template-columns:none;
+    grid-template-rows:repeat(var(--velvet-rows,8), minmax(0,var(--velvet-row,1fr))); gap:0 28px; align-content:center; }
+  .velvet-card .out-export-content .out-track { position:relative; display:flex; align-items:center; gap:14px; min-height:0; height:auto; margin:0; padding:0; border:0; border-bottom:1px solid rgba(255,255,255,.09); background:none; box-shadow:none; }
+  .velvet-card .out-export-content .out-track-num { flex:none; width:22px; font:400 13px 'DM Mono',monospace; color:rgba(255,255,255,.5); }
+  .velvet-card .out-export-content .out-track-name { flex:1; min-width:0; font:500 18px/1.2 'Inter',sans-serif; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:none; }
+  .velvet-card .out-export-content .out-track-score { flex:none; min-width:40px; text-align:right; padding:0; border:0; background:none; box-shadow:none; font:600 19px 'DM Mono',monospace; color:#fff; text-shadow:none; }
+  .velvet-card .out-export-content .out-track-delta { flex:none; min-width:36px; margin:0; font:400 11px 'DM Mono',monospace; text-align:right; }
+  .velvet-card .out-export-content .out-track.best .out-track-name, .velvet-card .out-export-content .out-track.best .out-track-score { color:color-mix(in srgb,var(--v3) 60%,#fff); }
+  .velvet-card.velvet-single .out-export-content .out-track.best .out-track-name::after { content:'★ BEST TRACK'; margin-left:12px; font:600 10px 'DM Mono',monospace; letter-spacing:.14em; }
+  .velvet-card.velvet-bars .out-export-content .out-track { padding-bottom:9px; box-sizing:border-box; }
+  .velvet-card.velvet-bars .out-export-content .out-track::before,
+  .velvet-card.velvet-bars .out-export-content .out-track::after { content:''; display:block; position:absolute; left:36px; right:54px; bottom:7px; top:auto; height:4px; border:0; border-radius:4px; background:rgba(255,255,255,.12); }
+  .velvet-card.velvet-bars .out-export-content .out-track::after { right:auto; width:calc((100% - 90px) * var(--fill,0)); background:linear-gradient(90deg,var(--v1),var(--v2),var(--v3)); }
+
+  .velvet-card .out-export-content .out-footer { grid-column:2; grid-row:2; position:relative; display:block; margin:0; padding:0 30px; min-height:0; background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.16); border-radius:22px; box-shadow:none; backdrop-filter:none; }
+  .velvet-card .out-export-content .out-footer-copy { position:absolute; right:180px; bottom:18px; display:block; }
+  .velvet-card .out-export-content .out-footer-meta { display:flex; flex-direction:column; align-items:flex-end; gap:4px; margin:0; }
+  .velvet-card .out-export-content .out-penalty, .velvet-card .out-export-content .out-rescore-total { display:flex; gap:8px; margin:0; padding:0; border:0; background:none; box-shadow:none; color:rgba(255,255,255,.65); font:400 12px 'DM Mono',monospace; }
+  .velvet-card .out-export-content .out-final { display:block; height:100%; margin:0; padding:0; border:0; background:none; box-shadow:none; }
+  .velvet-card .out-export-content .out-final::before { content:'PROMEDIO'; position:absolute; left:30px; top:18px; font:400 11px 'DM Mono',monospace; letter-spacing:.24em; color:rgba(255,255,255,.65); }
+  .velvet-card .out-export-content .out-final-right { display:flex; flex-direction:row; align-items:center; justify-content:space-between; height:100%; }
+  .velvet-card .out-export-content .out-final-avg { padding-top:18px; font:800 98px/1 'Inter',sans-serif; letter-spacing:-.05em; color:#fff; text-shadow:none; }
+  .velvet-card .out-export-content .out-final-rank { display:flex; align-items:center; justify-content:center; width:120px; height:120px; min-width:0; padding:0; border:0; border-radius:50%; box-shadow:none; text-shadow:none; font:800 56px/1 'Inter',sans-serif; color:#1b1230;
+    background:conic-gradient(from 210deg,var(--v1),var(--v2),var(--v3),var(--v2),var(--v1)); }
+  .velvet-card.velvet-triple .out-export-content .out-track-panel { padding-left:18px; padding-right:18px; }
+  .velvet-card.velvet-triple .out-export-content .out-track-list { column-gap:16px; }
+  .velvet-card.velvet-triple .out-export-content .out-track { gap:7px; }
+  .velvet-card.velvet-triple .out-export-content .out-track-num { width:16px; font-size:10px; }
+  .velvet-card.velvet-triple .out-export-content .out-track-name { font-size:14px; }
+  .velvet-card.velvet-triple .out-export-content .out-track-score { min-width:30px; font-size:14px; }
+  .velvet-card .out-rescore-badge { top:8px; right:44px; background:none; border:0; padding:0; color:rgba(255,255,255,.7); backdrop-filter:none; }
 </style>
 </head>
 <body>
@@ -4000,28 +4009,120 @@
     scaler.style.height = `${VELVET_HEIGHT * scale}px`;
   }
 
+  // Logo de Red Velvet en la ficha Velvet, solo el 31/12/2026 (hora del dispositivo).
+  const VELVET_EVENT_DAY = '2026-12-31';
+  const VELVET_EVENT_LOGO = 'red-velvet-logo.png';
+  let velvetLogoPromise = null;
+
+  function isVelvetEventDay(now = new Date()) {
+    const pad = n => String(n).padStart(2, '0');
+    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}` === VELVET_EVENT_DAY;
+  }
+
+  // Va incrustado como data URL (reducido) para que el renderer del servidor lo pueda pintar.
+  function loadVelvetLogo() {
+    velvetLogoPromise ||= fetch(VELVET_EVENT_LOGO, { cache:'no-store' })
+      .then(response => { if (!response.ok) throw new Error('sin logo'); return response.blob(); })
+      .then(createImageBitmap)
+      .then(image => {
+        const scale = Math.min(1, 400 / image.width);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(image.width * scale); canvas.height = Math.round(image.height * scale);
+        canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+        return canvas.toDataURL('image/png');
+      })
+      .catch(() => { velvetLogoPromise = null; return ''; });
+    return velvetLogoPromise;
+  }
+
+  async function addVelvetEventLogo(card) {
+    if (!isVelvetEventDay()) return;
+    const source = await loadVelvetLogo();
+    const host = card.querySelector('.out-hero');
+    if (!source || !host || !card.classList.contains('velvet-card') || host.querySelector('.velvet-event-logo')) return;
+    const logo = document.createElement('img');
+    logo.className = 'velvet-event-logo';
+    logo.alt = 'Red Velvet';
+    logo.src = source;
+    host.appendChild(logo);
+    clearCachedPcExport();
+  }
+
+  // Toma los colores de acento de la portada (tonos pastel de los matices más presentes).
+  function applyVelvetPalette(card) {
+    const url = card.querySelector('.out-card-bg')?.style.backgroundImage.match(/^url\(["']?(.*?)["']?\)$/)?.[1];
+    if (!url) return;
+    const image = new Image();
+    image.crossOrigin = 'anonymous';
+    image.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 48;
+      const ctx = canvas.getContext('2d', { willReadFrequently:true });
+      ctx.drawImage(image, 0, 0, 48, 48);
+      let data;
+      try { data = ctx.getImageData(0, 0, 48, 48).data; } catch (_) { return; }
+      const weights = new Array(12).fill(0);
+      for (let i = 0; i < data.length; i += 4) {
+        const [r, g, b] = [data[i], data[i + 1], data[i + 2]];
+        const max = Math.max(r, g, b), delta = max - Math.min(r, g, b);
+        if (delta < 25) continue;
+        const hue = max === r ? ((g - b) / delta + 6) % 6 : max === g ? (b - r) / delta + 2 : (r - g) / delta + 4;
+        weights[Math.floor(hue * 2) % 12] += delta;
+      }
+      const picked = [];
+      weights.map((weight, bin) => ({ weight, bin })).filter(x => x.weight > 0).sort((a, b) => b.weight - a.weight)
+        .forEach(x => { if (picked.length < 3 && picked.every(p => Math.abs(p - x.bin) > 1)) picked.push(x.bin); });
+      if (!picked.length) return;
+      while (picked.length < 3) picked.push((picked[picked.length - 1] + 1) % 12);
+      picked.forEach((bin, i) => card.style.setProperty(`--v${i + 1}`, `hsl(${bin * 30 + 15} 90% 78%)`));
+      clearCachedPcExport();
+    };
+    image.src = url;
+  }
+
   function applyVelvetLayout(card) {
     const scaler = card.parentElement;
     card.classList.toggle('velvet-card', velvetExportEnabled);
     card.classList.toggle('previewing', !velvetExportEnabled);
     scaler.classList.toggle('velvet-scaler', velvetExportEnabled);
-    card.querySelector('.velvet-meta')?.remove();
+    card.querySelectorAll('.velvet-meta, .velvet-event-logo').forEach(element => element.remove());
+    const title = card.querySelector('.out-album-name');
+    if (title) {
+      title.dataset.full ||= title.textContent;
+      title.textContent = velvetExportEnabled && currentAlbum?.title ? currentAlbum.title : title.dataset.full;
+    }
     card.style.removeProperty('animation');
     card.style.removeProperty('transform');
     scaler.style.removeProperty('height');
     if (!velvetExportEnabled) { velvetResize.unobserve(scaler); return; }
 
-    const tracks = card.querySelectorAll('.out-track').length;
-    const columns = tracks <= 12 ? 1 : tracks <= 26 ? 2 : 3;
-    card.style.setProperty('--velvet-rows', Math.max(1, Math.ceil(tracks / columns)));
-    card.style.setProperty('--velvet-row', tracks <= 8 ? '56px' : '42px');
-    const info = card.querySelector('.out-hero-info');
-    if (info && currentAlbum) {
-      const meta = document.createElement('div');
+    const tracks = [...card.querySelectorAll('.out-track')];
+    const columns = tracks.length <= 8 ? 1 : tracks.length <= 20 ? 2 : 3;
+    const rows = Math.max(1, Math.ceil(tracks.length / columns));
+    card.style.setProperty('--velvet-rows', rows);
+    card.style.setProperty('--velvet-row', rows <= 4 ? '90px' : '1fr');
+    card.classList.toggle('velvet-single', columns === 1);
+    card.classList.toggle('velvet-triple', columns === 3);
+    card.classList.toggle('velvet-bars', rows <= 10);
+    // Las barras arrancan en 7 (o menos si hay notas más bajas) para que se note la diferencia.
+    const scores = tracks.map(track => parseFloat(track.querySelector('.out-track-score').textContent));
+    const valid = scores.filter(Number.isFinite);
+    const minimum = Math.min(...valid);
+    const lowest = minimum >= 7 ? 7 : Math.max(0, Math.floor(minimum) - 1);
+    const top = Math.max(10, ...valid);
+    tracks.forEach((track, i) => track.style.setProperty('--fill',
+      Number.isFinite(scores[i]) ? Math.max(.04, (scores[i] - lowest) / (top - lowest)) : 0));
+    const artist = card.querySelector('.out-album-artist');
+    if (artist && currentAlbum) {
+      // El género a veces ya trae el año ("2024 / K-pop").
+      const genre = String(currentAlbum.genre || '').replace(/(^|[\s/·,-]+)(19|20)\d{2}(?=$|[\s/·,-])/g, '').replace(/^[\s/·,-]+|[\s/·,-]+$/g, '');
+      const meta = document.createElement('span');
       meta.className = 'velvet-meta';
-      meta.textContent = [currentAlbum.year, currentAlbum.type, currentAlbum.genre].filter(Boolean).join(' · ');
-      info.querySelector('.out-album-artist')?.after(meta);
+      meta.textContent = [currentAlbum.type, currentAlbum.year, genre].filter(Boolean).join(' · ');
+      artist.appendChild(meta);
     }
+    applyVelvetPalette(card);
+    addVelvetEventLogo(card);
     velvetResize.observe(scaler);
     fitVelvetPreview(scaler);
   }
