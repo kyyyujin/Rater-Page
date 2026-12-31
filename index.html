@@ -2108,6 +2108,14 @@
   .fast-export-signoff { position:absolute; z-index:1; left:43px; bottom:39px; font:500 11px 'DM Mono',monospace; letter-spacing:3px; line-height:1.65; text-shadow:0 2px 10px rgba(0,0,0,.9); }
   .fast-export-signoff small { display:block; font-size:9px; letter-spacing:2px; }
 </style>
+<style id="velvet-holo-styles">
+  /* ── VELVET: lámina holográfica animada (la dibuja drawVelvetHolo en un canvas) ── */
+  .out-card[data-holo], .fast-export-card[data-holo] { isolation:isolate; }
+  .out-card > canvas.velvet-holo-canvas, .fast-export-card > canvas.velvet-holo-canvas {
+    position:absolute !important; inset:0; width:100%; height:100%; z-index:20 !important;
+    pointer-events:none; mix-blend-mode:color-dodge; opacity:.34;
+  }
+</style>
 </head>
 <body>
 
@@ -2506,7 +2514,7 @@
         <button class="btn-export" onclick="copyResult()" data-mobile-icons>📋 Copiar texto</button>
         <button class="btn-export" id="discord-btn" onclick="sendToDiscord()" style="border-color:rgba(88,101,242,0.5);color:#7289da;background:rgba(88,101,242,0.08);"><span id="discord-btn-text">Discord</span></button>
         <button class="btn-export" onclick="exportImage()" id="export-btn" style="border-color:rgba(96,212,240,0.3);color:var(--accent2)" data-mobile-icons>🖼 Exportar</button>
-        <button class="btn-export" id="velvet-export-btn" onclick="toggleVelvetExport()" aria-pressed="false" title="Activar diseño holográfico Velvet">✦ Velvet</button>
+        <button class="btn-export" id="velvet-export-btn" onclick="toggleVelvetExport()" aria-pressed="false" title="Efecto holográfico animado (preview y GIF)">✦ Velvet</button>
       </div>
     </div>
     <div id="output-text"></div>
@@ -3499,6 +3507,7 @@
     preview.className = 'fast-export-preview';
     const card = document.createElement('div');
     card.className = 'fast-export-card';
+    applyVelvetHolo(card);
     card.dataset.identity = identity;
     const tier = selectedFastTier;
     const color = rankColor(fastTierRank(tier).cls);
@@ -3847,6 +3856,7 @@
     }
 
     card.classList.add('previewing');
+    applyVelvetHolo(card);
     card.style.animation = 'revealDown 0.5s cubic-bezier(0.34,1.56,0.64,1) forwards';
 
     const scaler = document.createElement('div');
@@ -3926,39 +3936,163 @@
 
   /* ── EXPORT AS IMAGE ── */
   let velvetExportEnabled = false;
-  const VELVET_EXPORT_CSS = `
-    .velvet-export {
-      position: relative !important; overflow: hidden !important; color: #fff5fb !important;
-      background: radial-gradient(ellipse at 8% 4%,rgba(255,75,155,.22),transparent 36%),
-        radial-gradient(ellipse at 94% 8%,rgba(102,221,255,.20),transparent 34%),
-        radial-gradient(ellipse at 50% 100%,rgba(173,104,255,.19),transparent 45%),
-        linear-gradient(135deg,#100b1b 0%,#1a1028 48%,#0b1725 100%) !important;
-      border: 1px solid rgba(255,255,255,.38) !important;
-      box-shadow: inset 0 0 0 1px rgba(255,255,255,.07), inset 0 0 70px rgba(202,92,255,.08) !important;
+  const HOLO_OPACITY = 0.34;           // igual que la opacidad del canvas en el CSS
+  const HOLO_FRAMES = 32;
+  const HOLO_FRAME_MS = 100;           // loop de 3,2 s en preview y en GIF
+  const HOLO_GIF_WIDTH = 900;
+  const HOLO_COLORS = ['#ff4d8d','#ffb14d','#f7ff6a','#54ffb0','#45d9ff','#7b6bff','#e45cff'];
+  let holoRaf = 0;
+
+  // Un cuadro de la lámina. t va de 0 a 1 y el último cuadro empalma con el primero.
+  function drawVelvetHolo(ctx, w, h, t) {
+    ctx.clearRect(0, 0, w, h);
+    const angle = 25 * Math.PI / 180, dx = Math.cos(angle), dy = Math.sin(angle);
+    const length = w * dx + h * dy;
+    const period = length * 0.62;
+    const start = -period + t * period;
+    const repeats = Math.ceil((length - start) / period);
+    const gradient = ctx.createLinearGradient(start * dx, start * dy,
+      (start + repeats * period) * dx, (start + repeats * period) * dy);
+    const steps = repeats * HOLO_COLORS.length;
+    for (let i = 0; i <= steps; i++) gradient.addColorStop(i / steps, HOLO_COLORS[i % HOLO_COLORS.length]);
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, w, h);
+
+    // Dos reflejos blancos que orbitan.
+    const turn = t * Math.PI * 2;
+    [[0.3 + 0.22 * Math.cos(turn), 0.25 + 0.16 * Math.sin(turn), 0.55, 0.45],
+     [0.7 - 0.22 * Math.cos(turn), 0.75 - 0.16 * Math.sin(turn), 0.6, 0.3]].forEach(([x, y, r, alpha]) => {
+      const glare = ctx.createRadialGradient(x * w, y * h, 0, x * w, y * h, r * w);
+      glare.addColorStop(0, `rgba(255,255,255,${alpha})`);
+      glare.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = glare;
+      ctx.fillRect(0, 0, w, h);
+    });
+  }
+
+  function animateVelvetHolo(now) {
+    holoRaf = 0;
+    const canvases = document.querySelectorAll('canvas.velvet-holo-canvas');
+    if (!canvases.length) return;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const t = still ? 0 : (now % (HOLO_FRAMES * HOLO_FRAME_MS)) / (HOLO_FRAMES * HOLO_FRAME_MS);
+    canvases.forEach(canvas => {
+      const card = canvas.parentElement;
+      // Media resolución alcanza: son degradados suaves.
+      const w = Math.ceil(card.offsetWidth / 2), h = Math.ceil(card.offsetHeight / 2);
+      if (!w || !h) return;
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      drawVelvetHolo(canvas.getContext('2d'), w, h, t);
+    });
+    holoRaf = requestAnimationFrame(animateVelvetHolo);
+  }
+
+  // Atributo y no clase: el renderer de Fast Rate exige class="fast-export-card" exacta.
+  function applyVelvetHolo(card) {
+    card.toggleAttribute('data-holo', velvetExportEnabled);
+    let canvas = card.querySelector(':scope > canvas.velvet-holo-canvas');
+    if (!velvetExportEnabled) { canvas?.remove(); return; }
+    if (!canvas) {
+      canvas = document.createElement('canvas');
+      canvas.className = 'velvet-holo-canvas';
+      canvas.setAttribute('aria-hidden', 'true');
+      card.appendChild(canvas);
     }
-    .velvet-export::before { content:""; position:absolute; inset:0; pointer-events:none; z-index:0;
-      background:linear-gradient(118deg,transparent 8%,rgba(255,255,255,.045) 24%,transparent 39%,rgba(108,226,255,.055) 58%,transparent 76%,rgba(255,110,183,.05)); }
-    .velvet-export > * { position:relative; z-index:1; }
-    .velvet-export .out-album-name, .velvet-export .fast-export-title { color:#fff7fc !important;
-      text-shadow:0 0 18px rgba(255,126,202,.28),0 0 30px rgba(115,205,255,.16) !important; }
-    .velvet-export .out-album-artist, .velvet-export .out-album-year, .velvet-export .out-track-num,
-    .velvet-export .out-track-name, .velvet-export .out-album-cover-score { color:rgba(246,232,255,.78) !important; }
-    .velvet-export .out-separator { background:linear-gradient(90deg,transparent,#ff79bd 20%,#a88bff 50%,#75e5f5 80%,transparent) !important;
-      opacity:.9 !important; height:2px !important; box-shadow:0 0 12px rgba(190,130,255,.5) !important; }
-    .velvet-export .out-track { border-bottom-color:rgba(215,177,255,.14) !important; }
-    .velvet-export .out-final, .velvet-export .out-final-rank { border-color:rgba(218,179,255,.38) !important;
-      box-shadow:0 0 22px rgba(159,111,255,.12) !important; }
-  `;
+    if (!holoRaf) holoRaf = requestAnimationFrame(animateVelvetHolo);
+  }
+
+  // Compone la lámina sobre el PNG limpio del renderer.
+  async function createHoloCompositor(pngBlob, maxWidth) {
+    const image = await createImageBitmap(pngBlob);
+    const width = Math.min(maxWidth, image.width);
+    const height = Math.round(image.height * width / image.width);
+    const output = document.createElement('canvas');
+    const layer = document.createElement('canvas');
+    output.width = layer.width = width;
+    output.height = layer.height = height;
+    const ctx = output.getContext('2d', { willReadFrequently: true });
+    const layerCtx = layer.getContext('2d');
+    return {
+      canvas: output, ctx, width, height,
+      draw(t) {
+        drawVelvetHolo(layerCtx, width, height, t);
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = 1;
+        ctx.drawImage(image, 0, 0, width, height);
+        ctx.globalCompositeOperation = 'color-dodge';
+        ctx.globalAlpha = HOLO_OPACITY;
+        ctx.drawImage(layer, 0, 0);
+      }
+    };
+  }
+
+  // Discord solo acepta PNG en el servidor actual: va un cuadro fijo.
+  async function createHoloStill(pngBlob) {
+    const compositor = await createHoloCompositor(pngBlob, Infinity);
+    compositor.draw(0);
+    return new Promise((resolve, reject) => compositor.canvas.toBlob(
+      blob => blob ? resolve(blob) : reject(new Error('No se pudo componer la imagen')), 'image/png'));
+  }
+
+  async function createHoloGif(pngBlob, onProgress) {
+    const { GIFEncoder, quantize, applyPalette } =
+      await import('https://cdn.jsdelivr.net/npm/gifenc@1.0.3/dist/gifenc.esm.js');
+    const compositor = await createHoloCompositor(pngBlob, HOLO_GIF_WIDTH);
+    const { ctx, width, height } = compositor;
+    // Trama ordenada para que los degradados no salgan en bandas.
+    const bayer = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v => (v - 7.5) * 0.8);
+    const frame = i => {
+      compositor.draw(i / HOLO_FRAMES);
+      const data = ctx.getImageData(0, 0, width, height).data;
+      for (let p = 0, y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++, p += 4) {
+          const d = bayer[(y & 3) * 4 + (x & 3)];
+          data[p] += d; data[p + 1] += d; data[p + 2] += d;
+        }
+      }
+      return data;
+    };
+
+    // Una sola paleta, muestreada de varios cuadros, evita el parpadeo.
+    const samples = [0, 8, 16, 24].map(frame);
+    const step = 16;
+    const pool = new Uint8ClampedArray(samples.length * Math.ceil(samples[0].length / step) * 4);
+    let offset = 0;
+    samples.forEach(data => {
+      for (let p = 0; p < data.length; p += step * 4 + 4, offset += 4) pool.set(data.subarray(p, p + 4), offset);
+    });
+    const palette = quantize(pool.subarray(0, offset), 256);
+
+    const gif = GIFEncoder();
+    for (let i = 0; i < HOLO_FRAMES; i++) {
+      gif.writeFrame(applyPalette(frame(i), palette), width, height,
+        { palette: i === 0 ? palette : undefined, delay: HOLO_FRAME_MS });
+      onProgress?.((i + 1) / HOLO_FRAMES);
+      await new Promise(resolve => setTimeout(resolve));
+    }
+    gif.finish();
+    return new Blob([gif.bytes()], { type: 'image/gif' });
+  }
+
+  function downloadHoloGif(blob, name) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.download = name;
+    link.href = url; link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
   function toggleVelvetExport() {
     velvetExportEnabled = !velvetExportEnabled;
     clearCachedPcExport(); clearFastExport();
+    document.querySelectorAll('.out-card, .fast-export-card').forEach(applyVelvetHolo);
     const button = document.getElementById('velvet-export-btn');
     if (button) {
       button.classList.toggle('velvet-active', velvetExportEnabled);
       button.setAttribute('aria-pressed', String(velvetExportEnabled));
       button.textContent = velvetExportEnabled ? '✦ Velvet ON' : '✦ Velvet';
     }
-    showToast(velvetExportEnabled ? 'Velvet holográfico activado' : 'Diseño original restaurado', 'success');
+    showToast(velvetExportEnabled ? 'Efecto holográfico activado' : 'Efecto holográfico desactivado', 'success');
   }
   let cachedPcExportBlob = null;
   let cachedPcExportUrl = '';
@@ -3982,7 +4116,7 @@
   function collectRatingExportCss() {
     return Array.from(document.querySelectorAll('style'))
       .map(style => style.textContent || '')
-      .join('\n') + (velvetExportEnabled ? VELVET_EXPORT_CSS : '');
+      .join('\n');
   }
 
   function collectRatingExportFonts() {
@@ -3995,8 +4129,9 @@
     const exportCard = card.cloneNode(true);
     exportCard.classList.remove('previewing');
     exportCard.classList.add('exporting-pc');
-    if (velvetExportEnabled) exportCard.classList.add('velvet-export');
     exportCard.style.removeProperty('animation');
+    exportCard.removeAttribute('data-holo');
+    exportCard.querySelector('.velvet-holo-canvas')?.remove();
     return exportCard.outerHTML;
   }
 
@@ -4111,7 +4246,15 @@
     }
     try {
       const masterBlob = await ensureCachedPcExport(card);
-      downloadRatingBlob(masterBlob);
+      if (velvetExportEnabled) {
+        const gif = await createHoloGif(masterBlob, done => {
+          if (button) button.innerHTML = `⏳ GIF ${Math.round(done * 100)}%`;
+        });
+        const albumName = currentAlbum ? currentAlbum.title.replace(/[^a-z0-9]/gi, '_') : 'resultado';
+        downloadHoloGif(gif, `${albumName}_rating.gif`);
+      } else {
+        downloadRatingBlob(masterBlob);
+      }
       showToast('Imagen guardada', 'success');
     } catch (error) {
       console.error(error);
@@ -4129,9 +4272,10 @@
     if (!token) throw new Error('Sesión inválida o expirada');
     if (card.dataset.identity !== fastExportIdentity()) throw new Error('Los datos cambiaron; genera la preview de nuevo');
     const clone = card.cloneNode(true);
-    if (velvetExportEnabled) clone.classList.add('velvet-export');
     clone.style.removeProperty('transform');
     clone.style.removeProperty('transform-origin');
+    clone.removeAttribute('data-holo');
+    clone.querySelector('.velvet-holo-canvas')?.remove();
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 75000);
     try {
@@ -4140,7 +4284,7 @@
       const response = await fetch(BOT_SERVER + '/render-fast-rating', {
         method:'POST', headers:{ 'Content-Type':'application/json' }, signal:controller.signal,
         body:JSON.stringify({ token, cardHtml:clone.outerHTML,
-          cssText:document.getElementById('fast-rate-export-styles').textContent + (velvetExportEnabled ? VELVET_EXPORT_CSS : ''),
+          cssText:document.getElementById('fast-rate-export-styles').textContent,
           fontUrls:collectRatingExportFonts() })
       });
       if (!response.ok) {
@@ -4184,7 +4328,13 @@
     const originalText = button?.innerHTML;
     if (button) { button.disabled = true; button.innerHTML = '⏳ Exportando…'; }
     try {
-      const blob = await ensureFastExport(card);
+      let blob = await ensureFastExport(card);
+      const baseName = `${(currentAlbum?.title || 'album').replace(/[^a-z0-9]/gi, '_')}_fast_rating`;
+      if (velvetExportEnabled) {
+        downloadHoloGif(await createHoloGif(blob), baseName + '.gif');
+        showToast('GIF guardado', 'success');
+        return;
+      }
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.download = `${(currentAlbum?.title || 'album').replace(/[^a-z0-9]/gi, '_')}_fast_rating.png`;
@@ -6520,7 +6670,8 @@
 
     try {
       // Discord recibe el PNG maestro generado silenciosamente en segundo plano.
-      const blob = ratingMode === 'fast' ? await ensureFastExport(card) : await ensureCachedPcExport(card);
+      let blob = ratingMode === 'fast' ? await ensureFastExport(card) : await ensureCachedPcExport(card);
+      if (velvetExportEnabled) blob = await createHoloStill(blob);
 
             // Build title: - BLONDE [FRANK OCEAN]
       const albumTitle  = (currentAlbum?.title  || 'Álbum').toUpperCase();
